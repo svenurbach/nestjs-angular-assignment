@@ -1,4 +1,4 @@
-# Full-Stack NextJS Angular Assignment
+# Full-Stack NestJS Angular Assignment
 
 ## Backend
 1. `cd backend`
