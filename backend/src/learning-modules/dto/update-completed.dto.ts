@@ -1,4 +1,7 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateLearningModuleDto } from './create-learning-module.dto';
+import { IsBoolean, IsNotEmpty } from 'class-validator';
 
-export class UpdateLearningModuleDto extends PartialType(CreateLearningModuleDto) {}
+export class UpdateCompletedDto {
+  @IsNotEmpty({ message: 'completed field is required' })
+  @IsBoolean({ message: 'completed must be a boolean value' })
+  completed: boolean;
+}

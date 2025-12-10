@@ -1,34 +1,37 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Body,
+  Patch,
+  Param,
+  NotFoundException,
+  Query,
+} from '@nestjs/common';
 import { LearningModulesService } from './learning-modules.service';
-import { CreateLearningModuleDto } from './dto/create-learning-module.dto';
-import { UpdateLearningModuleDto } from './dto/update-learning-module.dto';
+import { UpdateCompletedDto } from './dto/update-completed.dto';
 
 @Controller('modules')
 export class LearningModulesController {
-  constructor(private readonly learningModulesService: LearningModulesService) {}
-
-  @Post()
-  create(@Body() createLearningModuleDto: CreateLearningModuleDto) {
-    return this.learningModulesService.create(createLearningModuleDto);
-  }
+  constructor(
+    private readonly learningModulesService: LearningModulesService,
+  ) {}
 
   @Get()
-  findAll() {
-    return this.learningModulesService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.learningModulesService.findOne(+id);
+  findAll(@Query('category') category?: string) {
+    return this.learningModulesService.findAllWithProgress(category);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateLearningModuleDto: UpdateLearningModuleDto) {
-    return this.learningModulesService.update(+id, updateLearningModuleDto);
-  }
+  update(@Param('id') id: string, @Body() updateDto: UpdateCompletedDto) {
+    const updatedModule = this.learningModulesService.updateCompleted(
+      id,
+      updateDto.completed,
+    );
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.learningModulesService.remove(+id);
+    if (!updatedModule) {
+      throw new NotFoundException(`Module with ID "${id}" not found`);
+    }
+
+    return updatedModule;
   }
 }

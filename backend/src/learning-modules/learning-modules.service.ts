@@ -1,26 +1,44 @@
 import { Injectable } from '@nestjs/common';
-import { CreateLearningModuleDto } from './dto/create-learning-module.dto';
-import { UpdateLearningModuleDto } from './dto/update-learning-module.dto';
+import { LearningModule } from '../../../shared/types/learning-module';
+import { ProgressStats } from '../../../shared/types/progress-stats';
+import { LEARNING_MODULES_DATA } from './learning-modules.data';
+import { LearningProgressService } from './learning-progress.service';
 
 @Injectable()
 export class LearningModulesService {
-  create(createLearningModuleDto: CreateLearningModuleDto) {
-    return 'This action adds a new learningModule';
+  private modules: LearningModule[] = [...LEARNING_MODULES_DATA];
+
+  constructor(private readonly progressService: LearningProgressService) {}
+
+  findAll(category?: string): LearningModule[] {
+    if (!category) {
+      return this.modules;
+    }
+
+    return this.modules.filter((module) => module.category === category);
   }
 
-  findAll() {
-    return `This action returns all learningModules`;
+  findAllWithProgress(category?: string): {
+    modules: LearningModule[];
+    progress: ProgressStats;
+  } {
+    const modules = this.findAll(category);
+    const progress = this.progressService.calculateProgress(modules);
+
+    return {
+      modules,
+      progress,
+    };
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} learningModule`;
-  }
+  updateCompleted(id: string, completed: boolean): LearningModule | null {
+    const module = this.modules.find((m) => m.id === id);
 
-  update(id: number, updateLearningModuleDto: UpdateLearningModuleDto) {
-    return `This action updates a #${id} learningModule`;
-  }
+    if (!module) {
+      return null;
+    }
 
-  remove(id: number) {
-    return `This action removes a #${id} learningModule`;
+    module.completed = completed;
+    return module;
   }
 }
